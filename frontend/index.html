@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Financeiro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+      <header>
+            <div>
+                <h1 id="texto-saudacao">Carregando...</h1>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="btn-nova-conta" id="btn-abrir-modal-conta">+ Nova Conta</button>
+                <button class="btn-nova-transacao" id="btn-abrir-modal">+ Nova Transação</button>
+                <button onclick="logout()" style="background: none; border: none; color: var(--text-muted); font-size: 14px; cursor: pointer; text-decoration: underline;">Sair da Conta</button>
+            </div>
+        </header>
+
+        <div class="summary-grid">
+            <div class="card">
+                <div class="card-title">Saldo Geral</div>
+                <div class="card-value text-blue" id="valor-saldo">Carregando...</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Receita Mensal</div>
+                <div class="card-value text-green" id="valor-receita">Carregando...</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Despesa Mensal</div>
+                <div class="card-value text-red" id="valor-despesa">Carregando...</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <div class="list-header">Minhas Contas</div>
+                <div id="lista-contas">
+                    <p class="texto-carregando">Buscando contas...</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="list-header">Últimas Transações (Neste Mês)</div>
+                <div id="lista-transacoes">
+                    <p class="texto-carregando">Buscando transações...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-transacao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nova Transação</h2>
+                <span class="fechar-modal" id="btn-fechar-modal">&times;</span>
+            </div>
+            <form id="form-transacao">
+                <div class="form-group">
+                    <label for="input-descricao">Descrição</label>
+                    <input type="text" id="input-descricao" name="descricao" required>
+                </div>
+                <div class="form-group">
+                    <label for="input-valor">Valor (R$)</label>
+                    <input type="number" id="input-valor" name="valor" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="input-tipo">Tipo</label>
+                    <select id="input-tipo" name="tipo">
+                        <option value="despesa">Despesa (-)</option>
+                        <option value="receita">Receita (+)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="input-categoria">Categoria</label>
+                    <select id="input-categoria" name="categoria">
+                        <option value="Fixo">Fixo</option>
+                        <option value="Variável">Variável</option>
+                        <option value="Dispensa">Dispensa</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="input-conta">Contas</label>
+                    <select id="input-conta" name="conta" required>
+                        <option value="">Selecione uma conta</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="input-data">Data</label>
+                    <input type="date" id="input-data" name="data" required>
+                </div>
+                <button type="submit" class="btn-salvar">Salvar Transação</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-conta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nova Conta (ou Receita)</h2>
+                <span class="fechar-modal" id="btn-fechar-modal-conta">&times;</span>
+            </div>
+            <form id="form-conta">
+                <div class="form-group">
+                    <label for="input-nome-conta">Nome (Ex: Itaú, Salário Fixo)</label>
+                    <input type="text" id="input-nome-conta" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="input-tipo-conta">Tipo</label>
+                    <select id="input-tipo-conta" name="tipo">
+                        <option value="Conta Corrente">Conta Corrente</option>
+                        <option value="Conta Poupança">Conta Poupança</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="Dinheiro Físico">Dinheiro Físico</option>
+                        <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="input-saldo-conta">Valor Inicial / Salário (R$)</label>
+                    <input type="number" id="input-saldo-conta" name="saldo" step="0.01" value="0.00" required>
+                </div>
+                <button type="submit" class="btn-salvar" style="background-color: #6c5ce7;">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-editar-conta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Conta</h2>
+                <span class="fechar-modal" id="btn-fechar-modal-editar-conta">&times;</span>
+            </div>
+            <form id="form-editar-conta">
+                <input type="hidden" id="edit-id-conta">
+                <div class="form-group">
+                    <label for="edit-nome-conta">Nome</label>
+                    <input type="text" id="edit-nome-conta" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-tipo-conta">Tipo</label>
+                    <select id="edit-tipo-conta" required>
+                        <option value="Conta Corrente">Conta Corrente</option>
+                        <option value="Conta Poupança">Conta Poupança</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="Dinheiro Físico">Dinheiro Físico</option>
+                        <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-saldo-conta">Valor / Saldo (R$)</label>
+                    <input type="number" id="edit-saldo-conta" step="0.01" required>
+                </div>
+                <button type="submit" class="btn-salvar" style="background-color: #f39c12;">Atualizar Conta</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

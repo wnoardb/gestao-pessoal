@@ -1,0 +1,153 @@
+/* --- AS PALETAS DE CORES DINÂMICAS --- */
+:root {
+    /* Padrão: Tarde (Claro e nítido) */
+    --bg-body: #f8f9fa;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --text-main: #333333;
+    --text-muted: #666666;
+    --border-color: #eeeeee;
+}
+
+body.theme-manha {
+    /* Manhã (Fundo levemente mais quente/creme) */
+    --bg-body: #fdfbf7;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border-color: #f0ede6;
+}
+
+body.theme-noite {
+    /* Noite (Dark Mode sofisticado) */
+    --bg-body: #1e272e;
+    --bg-card: #2f3640;
+    --bg-input: #1e272e;
+    --text-main: #f5f6fa;
+    --text-muted: #dcdde1;
+    --border-color: #404852;
+}
+
+body.theme-madrugada {
+    /* Madrugada (Dark Mode mais profundo) */
+    --bg-body: #0f141e;
+    --bg-card: #1c222e;
+    --bg-input: #0f141e;
+    --text-main: #e8eaf6;
+    --text-muted: #b0bec5;
+    --border-color: #2b3240;
+}
+
+/* --- RESET E ESTILOS GLOBAIS --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    padding: 20px;
+    /* A MÁGICA: Suavidade de 1 segundo se a cor do fundo mudar */
+    transition: background-color 1s ease, color 1s ease; 
+}
+
+.container { max-width: 1100px; margin: 0 auto; }
+
+header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
+}
+
+header h1 { font-size: 24px; color: var(--text-main); }
+
+/* --- BOTÕES DO CABEÇALHO --- */
+.btn-nova-transacao {
+    padding: 10px 20px; background: #00b894; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; 
+}
+.btn-nova-transacao:hover { 
+    background: #00997a; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3); 
+}
+
+.btn-nova-conta {
+    padding: 10px 20px; background: #6c5ce7; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; 
+}
+.btn-nova-conta:hover { 
+    background: #5b4bc4; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3); 
+}
+
+/* --- GRIDS E CARDS --- */
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+
+.card {
+    background-color: var(--bg-card);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 1s ease; 
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15); 
+}
+
+.card-title { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.card-value { font-size: 28px; font-weight: bold; }
+
+.text-green { color: #00b894; }
+.text-red { color: #d63031; }
+.text-blue { color: #0984e3; }
+
+/* --- LISTAS DE CONTEÚDO --- */
+.content-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+
+.list-header { font-size: 16px; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+.list-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+.list-item:last-child { border-bottom: none; }
+
+.item-name { font-size: 15px; font-weight: 500; color: var(--text-main); }
+.item-desc { font-size: 12px; color: var(--text-muted); }
+.texto-carregando { color: var(--text-muted); font-size: 14px; }
+
+.item-actions { display: flex; gap: 15px; margin-top: 6px; }
+.btn-icon { background: none; border: none; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+.btn-icon:hover { color: var(--text-main); }
+
+/* --- ANIMAÇÃO E ESTILO DOS MODAIS --- */
+@keyframes surgirSuave {
+    from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+
+.modal-content {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    padding: 25px;
+    border-radius: 12px;
+    width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: surgirSuave 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.fechar-modal { font-size: 24px; cursor: pointer; color: var(--text-muted); transition: color 0.2s; }
+.fechar-modal:hover { color: #d63031; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-size: 14px; color: var(--text-muted); }
+.form-group input, .form-group select { 
+    width: 100%; padding: 10px; border-radius: 6px;
+    background-color: var(--bg-input); 
+    color: var(--text-main); 
+    border: 1px solid var(--border-color); 
+}
+
+.btn-salvar {
+    width: 100%; padding: 12px; background-color: #0984e3; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: background 0.2s, transform 0.1s;
+}
+.btn-salvar:hover { opacity: 0.9; transform: translateY(-2px); }
