@@ -1,12 +1,26 @@
 const API_URL = 'http://127.0.0.1:5000';
-
-// O SEGURANÇA DA BALADA: Verifica se logou
 const usuarioLogado = JSON.parse(localStorage.getItem('usuario'));
 
+// Redireciona se não estiver logado
 if (!usuarioLogado) {
-    // Se não tiver usuário, chuta direto pra pasta de login!
     window.location.href = 'login/index.html';
 }
+
+// --- NOVO: LÓGICA DO MENU DO USUÁRIO ---
+const btnUserProfile = document.getElementById('btn-user-profile');
+const userDropdown = document.getElementById('user-dropdown');
+
+btnUserProfile.addEventListener('click', (e) => {
+    e.stopPropagation(); // Impede que o clique feche o menu imediatamente
+    userDropdown.classList.toggle('show');
+});
+
+// Fechar o menu se clicar fora dele
+window.addEventListener('click', (e) => {
+    if (!userDropdown.contains(e.target) && e.target !== btnUserProfile) {
+        userDropdown.classList.remove('show');
+    }
+});
 
 function logout() {
     localStorage.removeItem('usuario');
@@ -17,11 +31,10 @@ function formatarMoeda(valor) {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
 }
 
-// A função da saudação que agora usa o NOME CADASTRADO DO USUÁRIO!
 function definirSaudacaoETema() {
     const elementoSaudacao = document.getElementById('texto-saudacao');
     const horaAtual = new Date().getHours(); 
-    const nome = usuarioLogado.nome; // Pega o nome de quem logou!
+    const nome = usuarioLogado.nome; 
     const corpoSite = document.body;
 
     corpoSite.classList.remove('theme-manha', 'theme-tarde', 'theme-noite', 'theme-madrugada');
@@ -41,7 +54,6 @@ function definirSaudacaoETema() {
     }
 }
 
-// Nas rotas de GET, passamos o ID do usuário na URL
 async function carregarResumo() {
     try {
         const resposta = await fetch(`${API_URL}/api/resumo/${usuarioLogado.id}`);
@@ -126,41 +138,41 @@ async function carregarTransacoes() {
     } catch (erro) { console.error("Erro:", erro); }
 }
 
-// --- Carrega tudo ao entrar na página principal ---
+// Carrega tudo ao entrar na página
 document.addEventListener('DOMContentLoaded', () => {
-    // Só carrega se passou pelo segurança
     if(usuarioLogado) {
         definirSaudacaoETema();
         carregarResumo();
         carregarContas();
         carregarTransacoes();
+        
+        // NOVO: Preenche os dados no Menu Dropdown
+        document.getElementById('dropdown-user-name').innerText = usuarioLogado.nome;
+        // Se o usuário logou antes de fazermos essa atualização, o email dele não estará salvo, 
+        // então pedimos para ele logar de novo suavemente.
+        document.getElementById('dropdown-user-email').innerText = usuarioLogado.email || "Faça login novamente para ver o e-mail";
     }
 });
 
-// --- LÓGICA DE CADASTROS (Agora enviando o usuario_id nas POST) ---
-
+// --- LÓGICA DOS MODAIS DE CADASTRO ---
 const formConta = document.getElementById('form-conta');
 formConta.addEventListener('submit', async (evento) => {
     evento.preventDefault(); 
     const dados = {
-        usuario_id: usuarioLogado.id, // INJETA QUEM É O DONO DA CONTA
+        usuario_id: usuarioLogado.id, 
         nome: document.getElementById('input-nome-conta').value,
         tipo: document.getElementById('input-tipo-conta').value,
         saldo: parseFloat(document.getElementById('input-saldo-conta').value)
     };
-
     try {
         const resposta = await fetch(`${API_URL}/api/conta`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(dados)
         });
-
         if (resposta.ok) {
             document.getElementById('modal-conta').style.display = 'none';
-            formConta.reset();
-            carregarResumo();
-            carregarContas();
+            formConta.reset(); carregarResumo(); carregarContas();
         }
     } catch (erro) { console.error("Erro:", erro); }
 });
@@ -176,25 +188,19 @@ formTransacao.addEventListener('submit', async (evento) => {
         conta_id: parseInt(document.getElementById('input-conta').value),
         data: document.getElementById('input-data').value
     };
-
     try {
         const resposta = await fetch(`${API_URL}/api/transacao`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(dados)
         });
-
         if (resposta.ok) {
             document.getElementById('modal-transacao').style.display = 'none';
-            formTransacao.reset();
-            carregarResumo();
-            carregarTransacoes();
+            formTransacao.reset(); carregarResumo(); carregarTransacoes();
         }
     } catch (erro) { console.error("Erro:", erro); }
 });
 
-// (As funções de editar e excluir conta continuam iguais)
-// (A lógica de abrir e fechar os modais continua igual)
 const modalTransacao = document.getElementById('modal-transacao');
 const btnAbrirModalTransacao = document.getElementById('btn-abrir-modal');
 const btnFecharModalTransacao = document.getElementById('btn-fechar-modal');

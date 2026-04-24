@@ -8,46 +8,55 @@
 </head>
 <body>
 
-    <div class="container">
-      <header>
+    <div class="container" id="main-content">
+        <header>
             <div>
                 <h1 id="texto-saudacao">Carregando...</h1>
             </div>
-            <div style="display: flex; gap: 15px; align-items: center;">
+            <div style="display: flex; gap: 15px; align-items: center; position: relative;">
                 <button class="btn-nova-conta" id="btn-abrir-modal-conta">+ Nova Conta</button>
                 <button class="btn-nova-transacao" id="btn-abrir-modal">+ Nova Transação</button>
-                <button onclick="logout()" style="background: none; border: none; color: var(--text-muted); font-size: 14px; cursor: pointer; text-decoration: underline;">Sair da Conta</button>
+                
+                <div class="user-menu-container">
+                    <button class="btn-user-profile" id="btn-user-profile" title="Meu Perfil">
+                        👤
+                    </button>
+                    
+                    <div class="user-dropdown" id="user-dropdown">
+                        <div class="user-info">
+                            <strong id="dropdown-user-name">Carregando...</strong>
+                            <span id="dropdown-user-email">Buscando e-mail...</span>
+                        </div>
+                        <hr class="dropdown-divider">
+                        <button onclick="logout()" class="btn-logout">Sair da Conta</button>
+                    </div>
+                </div>
             </div>
         </header>
 
         <div class="summary-grid">
             <div class="card">
                 <div class="card-title">Saldo Geral</div>
-                <div class="card-value text-blue" id="valor-saldo">Carregando...</div>
+                <div id="valor-saldo" class="card-value text-blue">R$ 0,00</div>
             </div>
             <div class="card">
                 <div class="card-title">Receita Mensal</div>
-                <div class="card-value text-green" id="valor-receita">Carregando...</div>
+                <div id="valor-receita" class="card-value text-green">R$ 0,00</div>
             </div>
             <div class="card">
                 <div class="card-title">Despesa Mensal</div>
-                <div class="card-value text-red" id="valor-despesa">Carregando...</div>
+                <div id="valor-despesa" class="card-value text-red">R$ 0,00</div>
             </div>
         </div>
 
         <div class="content-grid">
             <div class="card">
                 <div class="list-header">Minhas Contas</div>
-                <div id="lista-contas">
-                    <p class="texto-carregando">Buscando contas...</p>
-                </div>
+                <div id="lista-contas"></div>
             </div>
-
             <div class="card">
-                <div class="list-header">Últimas Transações (Neste Mês)</div>
-                <div id="lista-transacoes">
-                    <p class="texto-carregando">Buscando transações...</p>
-                </div>
+                <div class="list-header">Últimas Transações</div>
+                <div id="lista-transacoes"></div>
             </div>
         </div>
     </div>
@@ -60,37 +69,37 @@
             </div>
             <form id="form-transacao">
                 <div class="form-group">
-                    <label for="input-descricao">Descrição</label>
-                    <input type="text" id="input-descricao" name="descricao" required>
+                    <label>Descrição</label>
+                    <input type="text" id="input-descricao" required />
                 </div>
                 <div class="form-group">
-                    <label for="input-valor">Valor (R$)</label>
-                    <input type="number" id="input-valor" name="valor" step="0.01" required>
+                    <label>Valor (R$)</label>
+                    <input type="number" id="input-valor" step="0.01" required />
                 </div>
                 <div class="form-group">
-                    <label for="input-tipo">Tipo</label>
-                    <select id="input-tipo" name="tipo">
+                    <label>Tipo</label>
+                    <select id="input-tipo">
                         <option value="despesa">Despesa (-)</option>
                         <option value="receita">Receita (+)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="input-categoria">Categoria</label>
-                    <select id="input-categoria" name="categoria">
+                    <label>Categoria</label>
+                    <select id="input-categoria">
                         <option value="Fixo">Fixo</option>
                         <option value="Variável">Variável</option>
                         <option value="Dispensa">Dispensa</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="input-conta">Contas</label>
-                    <select id="input-conta" name="conta" required>
+                    <label>Contas</label>
+                    <select id="input-conta" required>
                         <option value="">Selecione uma conta</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="input-data">Data</label>
-                    <input type="date" id="input-data" name="data" required>
+                    <label>Data</label>
+                    <input type="date" id="input-data" required />
                 </div>
                 <button type="submit" class="btn-salvar">Salvar Transação</button>
             </form>
@@ -105,22 +114,21 @@
             </div>
             <form id="form-conta">
                 <div class="form-group">
-                    <label for="input-nome-conta">Nome (Ex: Itaú, Salário Fixo)</label>
-                    <input type="text" id="input-nome-conta" name="nome" required>
+                    <label>Nome</label>
+                    <input type="text" id="input-nome-conta" required />
                 </div>
                 <div class="form-group">
-                    <label for="input-tipo-conta">Tipo</label>
-                    <select id="input-tipo-conta" name="tipo">
+                    <label>Tipo</label>
+                    <select id="input-tipo-conta">
                         <option value="Conta Corrente">Conta Corrente</option>
-                        <option value="Conta Poupança">Conta Poupança</option>
                         <option value="Cartão de Crédito">Cartão de Crédito</option>
                         <option value="Dinheiro Físico">Dinheiro Físico</option>
                         <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="input-saldo-conta">Valor Inicial / Salário (R$)</label>
-                    <input type="number" id="input-saldo-conta" name="saldo" step="0.01" value="0.00" required>
+                    <label>Valor Inicial / Salário (R$)</label>
+                    <input type="number" id="input-saldo-conta" step="0.01" required />
                 </div>
                 <button type="submit" class="btn-salvar" style="background-color: #6c5ce7;">Salvar</button>
             </form>
@@ -134,24 +142,23 @@
                 <span class="fechar-modal" id="btn-fechar-modal-editar-conta">&times;</span>
             </div>
             <form id="form-editar-conta">
-                <input type="hidden" id="edit-id-conta">
+                <input type="hidden" id="edit-id-conta" />
                 <div class="form-group">
-                    <label for="edit-nome-conta">Nome</label>
-                    <input type="text" id="edit-nome-conta" required>
+                    <label>Nome</label>
+                    <input type="text" id="edit-nome-conta" required />
                 </div>
                 <div class="form-group">
-                    <label for="edit-tipo-conta">Tipo</label>
-                    <select id="edit-tipo-conta" required>
+                    <label>Tipo</label>
+                    <select id="edit-tipo-conta">
                         <option value="Conta Corrente">Conta Corrente</option>
-                        <option value="Conta Poupança">Conta Poupança</option>
                         <option value="Cartão de Crédito">Cartão de Crédito</option>
                         <option value="Dinheiro Físico">Dinheiro Físico</option>
                         <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="edit-saldo-conta">Valor / Saldo (R$)</label>
-                    <input type="number" id="edit-saldo-conta" step="0.01" required>
+                    <label>Valor / Saldo (R$)</label>
+                    <input type="number" id="edit-saldo-conta" step="0.01" required />
                 </div>
                 <button type="submit" class="btn-salvar" style="background-color: #f39c12;">Atualizar Conta</button>
             </form>

@@ -14,8 +14,6 @@ def get_db_connection():
 
 def init_db():
     conn = get_db_connection()
-    
-    # 1. TABELA DE USUÁRIOS
     conn.execute('''
         CREATE TABLE IF NOT EXISTS usuarios (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,8 +22,6 @@ def init_db():
             senha TEXT NOT NULL
         )
     ''')
-    
-    # 2. TABELA DE CONTAS (Agora com usuario_id)
     conn.execute('''
         CREATE TABLE IF NOT EXISTS contas (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,8 +32,6 @@ def init_db():
             FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
         )
     ''')
-    
-    # 3. TABELA DE TRANSAÇÕES
     conn.execute('''
         CREATE TABLE IF NOT EXISTS transacoes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,8 +48,6 @@ def init_db():
     conn.close()
 
 init_db()
-
-# --- ROTAS DE AUTENTICAÇÃO ---
 
 @app.route('/api/cadastro', methods=['POST'])
 def cadastro():
@@ -79,22 +71,17 @@ def login():
                         (dados['email'], dados['senha'])).fetchone()
     conn.close()
     if user:
-        return jsonify({"id": user['id'], "nome": user['nome']}), 200
+        # MÁGICA AQUI: O Python agora também manda o e-mail para o Front-end
+        return jsonify({"id": user['id'], "nome": user['nome'], "email": user['email']}), 200
     return jsonify({"mensagem": "Dados inválidos"}), 401
-
-# --- ROTAS DE DADOS (FILTRADAS POR USUÁRIO) ---
 
 @app.route('/api/resumo/<int:user_id>', methods=['GET'])
 def get_resumo(user_id):
     conn = get_db_connection()
     contas = conn.execute('SELECT saldo, tipo FROM contas WHERE usuario_id = ?', (user_id,)).fetchall()
-    
-    # Pega as transações de todas as contas que pertencem a esse usuário
     transacoes = conn.execute('''
         SELECT t.tipo_movimentacao, t.valor 
-        FROM transacoes t 
-        JOIN contas c ON t.conta_id = c.id 
-        WHERE c.usuario_id = ?
+        FROM transacoes t JOIN contas c ON t.conta_id = c.id WHERE c.usuario_id = ?
     ''', (user_id,)).fetchall()
     conn.close()
 
@@ -119,13 +106,8 @@ def get_contas(user_id):
 @app.route('/api/transacoes/<int:user_id>', methods=['GET'])
 def get_transacoes(user_id):
     conn = get_db_connection()
-    query = '''
-        SELECT t.*, c.nome as nome_conta 
-        FROM transacoes t 
-        JOIN contas c ON t.conta_id = c.id 
-        WHERE c.usuario_id = ?
-        ORDER BY t.id DESC
-    '''
+    query = '''SELECT t.*, c.nome as nome_conta FROM transacoes t 
+               JOIN contas c ON t.conta_id = c.id WHERE c.usuario_id = ? ORDER BY t.id DESC'''
     transacoes = conn.execute(query, (user_id,)).fetchall()
     conn.close()
     return jsonify([dict(ix) for ix in transacoes])
@@ -139,6 +121,25 @@ def criar_conta():
     conn.commit()
     conn.close()
     return jsonify({"mensagem": "Ok"}), 201
+
+@app.route('/api/conta/<int:id>', methods=['PUT'])
+def editar_conta(id):
+    dados = request.json
+    conn = get_db_connection()
+    conn.execute('UPDATE contas SET nome = ?, tipo = ?, saldo = ? WHERE id = ?', 
+                 (dados['nome'], dados['tipo'], dados['saldo'], id))
+    conn.commit()
+    conn.close()
+    return jsonify({"mensagem": "Atualizado!"}), 200
+
+@app.route('/api/conta/<int:id>', methods=['DELETE'])
+def deletar_conta(id):
+    conn = get_db_connection()
+    conn.execute('DELETE FROM transacoes WHERE conta_id = ?', (id,))
+    conn.execute('DELETE FROM contas WHERE id = ?', (id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"mensagem": "Deletado!"}), 200
 
 @app.route('/api/transacao', methods=['POST'])
 def criar_transacao():
