@@ -8,160 +8,112 @@
 </head>
 <body>
 
-    <div class="container" id="main-content">
-        <header>
-            <div>
-                <h1 id="texto-saudacao">Carregando...</h1>
+    <div class="app-layout">
+        
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                🚀 Meu Financeiro
             </div>
-            <div style="display: flex; gap: 15px; align-items: center; position: relative;">
-                <button class="btn-nova-conta" id="btn-abrir-modal-conta">+ Nova Conta</button>
-                <button class="btn-nova-transacao" id="btn-abrir-modal">+ Nova Transação</button>
+            
+            <nav class="nav-menu">
+                <a class="nav-item ativo">🏠 Dashboard</a>
+                <a class="nav-item" style="opacity: 0.5;" title="Em breve">💸 Lançamentos</a>
+                <a class="nav-item" style="opacity: 0.5;" title="Em breve">🏦 Minhas Carteiras</a>
+                <a class="nav-item" style="opacity: 0.5;" title="Em breve">📊 Gráficos & Relatórios</a>
+                <a class="nav-item" style="opacity: 0.5;" title="Em breve">🎯 Metas</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info-side">
+                    <strong id="sidebar-user-name">Carregando...</strong>
+                    <span id="sidebar-user-email">...</span>
+                </div>
+                <button onclick="logout()" class="btn-logout">Sair da Conta</button>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
                 
-                <div class="user-menu-container">
-                    <button class="btn-user-profile" id="btn-user-profile" title="Meu Perfil">
-                        👤
-                    </button>
-                    
-                    <div class="user-dropdown" id="user-dropdown">
-                        <div class="user-info">
-                            <strong id="dropdown-user-name">Carregando...</strong>
-                            <span id="dropdown-user-email">Buscando e-mail...</span>
-                        </div>
-                        <hr class="dropdown-divider">
-                        <button onclick="logout()" class="btn-logout">Sair da Conta</button>
+                <div style="flex: 1; display: flex; align-items: center;">
+                    <button id="btn-toggle-sidebar" class="btn-toggle-sidebar" title="Recolher Menu">☰</button>
+                    <h1 id="texto-saudacao" style="font-size: 20px; margin: 0; white-space: nowrap;">Carregando...</h1>
+                </div>
+                
+                <div style="flex: 1; display: flex; justify-content: center;">
+                    <div class="month-filter">
+                        <button id="btn-mes-anterior" class="btn-icon">◀</button>
+                        <span id="texto-mes-atual" class="btn-mes-texto" style="font-weight: bold; font-size: 15px; width: 130px; text-align: center; display: inline-block;" title="Escolher mês">Carregando...</span>
+                        <button id="btn-mes-proximo" class="btn-icon">▶</button>
                     </div>
                 </div>
-            </div>
-        </header>
 
-        <div class="summary-grid">
-            <div class="card">
-                <div class="card-title">Saldo Geral</div>
-                <div id="valor-saldo" class="card-value text-blue">R$ 0,00</div>
-            </div>
-            <div class="card">
-                <div class="card-title">Receita Mensal</div>
-                <div id="valor-receita" class="card-value text-green">R$ 0,00</div>
-            </div>
-            <div class="card">
-                <div class="card-title">Despesa Mensal</div>
-                <div id="valor-despesa" class="card-value text-red">R$ 0,00</div>
-            </div>
-        </div>
+                <div class="header-actions" style="flex: 1; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button class="btn-nova-entrada" id="btn-nova-entrada">+ Nova Entrada</button>
+                    <button class="btn-nova-conta" id="btn-abrir-modal-conta">+ Nova Conta</button>
+                    <button class="btn-nova-transacao" id="btn-abrir-modal">+ Nova Transação</button>
+                </div>
+            </header>
 
-        <div class="content-grid">
-            <div class="card">
-                <div class="list-header">Minhas Contas</div>
-                <div id="lista-contas"></div>
+            <div class="summary-grid">
+                <div class="card"><div class="card-title">Saldo Geral</div><div id="valor-saldo" class="card-value text-blue">R$ 0,00</div></div>
+                <div class="card"><div class="card-title">Receitas do Mês</div><div id="valor-receita" class="card-value text-green">R$ 0,00</div></div>
+                <div class="card"><div class="card-title">Despesas do Mês</div><div id="valor-despesa" class="card-value text-red">R$ 0,00</div></div>
+                <div class="card" style="border-left: 4px solid #d63031;"><div class="card-title">Fatura Cartão ⚠️</div><div id="valor-fatura" class="card-value text-red">R$ 0,00</div></div>
             </div>
-            <div class="card">
-                <div class="list-header">Últimas Transações</div>
-                <div id="lista-transacoes"></div>
+
+            <div class="content-grid">
+                
+                <div class="coluna-esquerda" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card">
+                        <div class="list-header">Minhas Contas</div>
+                        <div id="lista-contas"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="list-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: none; margin-bottom: 5px; padding-bottom: 0;">
+                            Entradas do Mês <span style="color: #00b894; font-size: 16px;">💵</span>
+                        </div>
+                        <div class="subtitle-card" style="margin-bottom: 10px; padding-bottom: 5px;">Relatório de receitas</div>
+                        <div id="lista-entradas"></div>
+                    </div>
+                </div>
+
+                <div class="card" id="card-ultimas-transacoes" style="cursor: pointer;" title="Clique para abrir o Relatório do Mês">
+                    <div class="list-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: none; margin-bottom: 5px; padding-bottom: 0;">
+                        Transações do Mês <span style="color: #6c5ce7; font-weight: bold; font-size: 14px;">📊 Relatório</span>
+                    </div>
+                    
+                    <div class="subtitle-card">Últimas transações cadastradas</div>
+                    <div id="lista-transacoes"></div>
+                    
+                    <div class="ver-mais-container"><span class="btn-ver-mais">Ver mais...</span></div>
+                </div>
             </div>
+        </main>
+    </div>
+
+    <div id="modal-transacao" class="modal"><div class="modal-content"><div class="modal-header"><h2>Nova Transação</h2><span class="fechar-modal" id="btn-fechar-modal">&times;</span></div><form id="form-transacao"><div class="form-group"><label>Descrição</label><input type="text" id="input-descricao" required /></div><div class="form-group"><label>Valor (R$)</label><input type="number" id="input-valor" step="0.01" required /></div><div class="form-group"><label>Tipo</label><select id="input-tipo"><option value="despesa">Despesa (-)</option><option value="receita">Receita (+)</option></select></div><div class="form-group"><label>Categoria</label><select id="input-categoria"><option value="Fixo">Fixo</option><option value="Variável">Variável</option><option value="Dispensa">Dispensa</option></select></div><div class="form-group"><label>Contas</label><select id="input-conta" required><option value="">Selecione uma conta</option></select></div><div class="form-group"><label>Data</label><input type="date" id="input-data" required /></div><button type="submit" class="btn-salvar">Salvar Transação</button></form></div></div>
+    <div id="modal-editar-transacao" class="modal"><div class="modal-content"><div class="modal-header"><h2>Editar Transação</h2><span class="fechar-modal" id="btn-fechar-modal-editar-transacao">&times;</span></div><form id="form-editar-transacao"><input type="hidden" id="edit-id-transacao" /><div class="form-group"><label>Descrição</label><input type="text" id="edit-descricao" required /></div><div class="form-group"><label>Valor (R$)</label><input type="number" id="edit-valor" step="0.01" required /></div><div class="form-group"><label>Tipo</label><select id="edit-tipo-transacao"><option value="despesa">Despesa (-)</option><option value="receita">Receita (+)</option></select></div><div class="form-group"><label>Categoria</label><select id="edit-categoria-transacao"><option value="Fixo">Fixo</option><option value="Variável">Variável</option><option value="Dispensa">Dispensa</option></select></div><div class="form-group"><label>Contas</label><select id="edit-conta-transacao" required><option value="">Selecione uma conta</option></select></div><div class="form-group"><label>Data</label><input type="date" id="edit-data-transacao" required /></div><button type="submit" class="btn-salvar btn-laranja">Atualizar</button></form></div></div>
+    <div id="modal-conta" class="modal"><div class="modal-content"><div class="modal-header"><h2>Nova Conta</h2><span class="fechar-modal" id="btn-fechar-modal-conta">&times;</span></div><form id="form-conta"><div class="form-group"><label>Nome</label><input type="text" id="input-nome-conta" required /></div><div class="form-group"><label>Tipo</label><select id="input-tipo-conta"><option value="Conta Corrente">Conta Corrente</option><option value="Cartão de Crédito">Cartão de Crédito</option><option value="Dinheiro Físico">Dinheiro Físico</option><option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option></select></div><div class="form-group"><label>Valor Inicial / Salário (R$)</label><input type="number" id="input-saldo-conta" step="0.01" required /></div><button type="submit" class="btn-salvar btn-roxo">Salvar</button></form></div></div>
+    <div id="modal-editar-conta" class="modal"><div class="modal-content"><div class="modal-header"><h2>Editar Conta</h2><span class="fechar-modal" id="btn-fechar-modal-editar-conta">&times;</span></div><form id="form-editar-conta"><input type="hidden" id="edit-id-conta" /><div class="form-group"><label>Nome</label><input type="text" id="edit-nome-conta" required /></div><div class="form-group"><label>Tipo</label><select id="edit-tipo-conta"><option value="Conta Corrente">Conta Corrente</option><option value="Cartão de Crédito">Cartão de Crédito</option><option value="Dinheiro Físico">Dinheiro Físico</option><option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option></select></div><div class="form-group"><label>Valor / Saldo (R$)</label><input type="number" id="edit-saldo-conta" step="0.01" required /></div><button type="submit" class="btn-salvar btn-laranja">Atualizar</button></form></div></div>
+    
+    <div id="modal-relatorio" class="modal">
+        <div class="modal-content modal-largo">
+            <div class="modal-header"><h2 id="titulo-mes-relatorio">Relatório Detalhado</h2><span class="fechar-modal" id="btn-fechar-relatorio">&times;</span></div>
+            <div id="conteudo-relatorio" class="area-rolagem"><p class="texto-carregando">Gerando relatório...</p></div>
         </div>
     </div>
 
-    <div id="modal-transacao" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Nova Transação</h2>
-                <span class="fechar-modal" id="btn-fechar-modal">&times;</span>
+    <div id="modal-calendario" class="modal">
+        <div class="modal-content" style="width: 320px;">
+            <div class="modal-header" style="justify-content: space-between; margin-bottom: 5px;">
+                <button id="btn-ano-anterior" class="btn-icon">◀</button>
+                <h2 id="texto-ano-calendario" style="margin: 0; font-size: 20px;">2026</h2>
+                <button id="btn-ano-proximo" class="btn-icon">▶</button>
             </div>
-            <form id="form-transacao">
-                <div class="form-group">
-                    <label>Descrição</label>
-                    <input type="text" id="input-descricao" required />
-                </div>
-                <div class="form-group">
-                    <label>Valor (R$)</label>
-                    <input type="number" id="input-valor" step="0.01" required />
-                </div>
-                <div class="form-group">
-                    <label>Tipo</label>
-                    <select id="input-tipo">
-                        <option value="despesa">Despesa (-)</option>
-                        <option value="receita">Receita (+)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Categoria</label>
-                    <select id="input-categoria">
-                        <option value="Fixo">Fixo</option>
-                        <option value="Variável">Variável</option>
-                        <option value="Dispensa">Dispensa</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Contas</label>
-                    <select id="input-conta" required>
-                        <option value="">Selecione uma conta</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Data</label>
-                    <input type="date" id="input-data" required />
-                </div>
-                <button type="submit" class="btn-salvar">Salvar Transação</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="modal-conta" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Nova Conta (ou Receita)</h2>
-                <span class="fechar-modal" id="btn-fechar-modal-conta">&times;</span>
-            </div>
-            <form id="form-conta">
-                <div class="form-group">
-                    <label>Nome</label>
-                    <input type="text" id="input-nome-conta" required />
-                </div>
-                <div class="form-group">
-                    <label>Tipo</label>
-                    <select id="input-tipo-conta">
-                        <option value="Conta Corrente">Conta Corrente</option>
-                        <option value="Cartão de Crédito">Cartão de Crédito</option>
-                        <option value="Dinheiro Físico">Dinheiro Físico</option>
-                        <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Valor Inicial / Salário (R$)</label>
-                    <input type="number" id="input-saldo-conta" step="0.01" required />
-                </div>
-                <button type="submit" class="btn-salvar" style="background-color: #6c5ce7;">Salvar</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="modal-editar-conta" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Editar Conta</h2>
-                <span class="fechar-modal" id="btn-fechar-modal-editar-conta">&times;</span>
-            </div>
-            <form id="form-editar-conta">
-                <input type="hidden" id="edit-id-conta" />
-                <div class="form-group">
-                    <label>Nome</label>
-                    <input type="text" id="edit-nome-conta" required />
-                </div>
-                <div class="form-group">
-                    <label>Tipo</label>
-                    <select id="edit-tipo-conta">
-                        <option value="Conta Corrente">Conta Corrente</option>
-                        <option value="Cartão de Crédito">Cartão de Crédito</option>
-                        <option value="Dinheiro Físico">Dinheiro Físico</option>
-                        <option value="Receita Mensal Fixo">Receita Mensal (Fixo)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Valor / Saldo (R$)</label>
-                    <input type="number" id="edit-saldo-conta" step="0.01" required />
-                </div>
-                <button type="submit" class="btn-salvar" style="background-color: #f39c12;">Atualizar Conta</button>
-            </form>
+            <div id="grid-meses" class="grid-meses"></div> 
         </div>
     </div>
 
